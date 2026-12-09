@@ -326,3 +326,174 @@ void drawRule() {
     drawSuit(target.suit, 651, 216, 28, suitInk(target.suit));
   }
 }
+
+// Dim the board so the result can be read on top of it.
+void drawResult() {
+  noStroke();
+  fill(8, 8, 10, 228);
+  rect(0, 0, width, height);
+  panel(width / 2, height / 2, 380, 200, 17, DARK_PLUM, GOLD);
+}
+
+// Share two text calls between the rule labels and the result screen.
+void drawLabels() {
+  textAlign(CENTER, CENTER);
+  String title = "NOW: MATCH SUIT";
+  String subtitle = "NEXT: MATCH RANK";
+  int x = 604;
+  int titleY = 146;
+  int subtitleY = 291;
+  int titleSize = 16;
+  if (status.matchRank) {
+    title = "NOW: MATCH RANK";
+    subtitle = "NEXT: MATCH SUIT";
+  }
+  if (status.finished() && status.feedbackFrames == 0) {
+    title = "Hand Lost";
+    if (status.correct == WIN_SCORE) {
+      title = "Hand Won";
+    }
+    subtitle = "Press R to play again";
+    x = width / 2;
+    titleY = height / 2 - 24;
+    subtitleY = height / 2 + 32;
+    titleSize = 36;
+  }
+  fill(IVORY);
+  textSize(titleSize);
+  text(title, x, titleY);
+  fill(GOLD);
+  textSize(15);
+  text(subtitle, x, subtitleY);
+}
+
+// Use clipped corners for the board, card frames and rule panel.
+void panel(float x, float y, float w, float h, float cut, int face, int edge) {
+  float left = x - w / 2;
+  float right = x + w / 2;
+  float top = y - h / 2;
+  float bottom = y + h / 2;
+  fill(face);
+  stroke(edge);
+  strokeWeight(2);
+  beginShape();
+  vertex(left + cut, top);
+  vertex(right - cut, top);
+  vertex(right, top + cut);
+  vertex(right, bottom - cut);
+  vertex(right - cut, bottom);
+  vertex(left + cut, bottom);
+  vertex(left, bottom - cut);
+  vertex(left, top + cut);
+  endShape(CLOSE);
+}
+
+// Keep the red suits easy to distinguish from the other suits.
+int suitInk(int suit) {
+  if (suit == HEARTS || suit == DIAMONDS) {
+    return RED;
+  }
+  return IVORY;
+}
+
+// Build each suit from circles and straight-sided shapes.
+void drawSuit(int suit, float x, float y, float size, int ink) {
+  float scale = size / 48.0f;
+  noStroke();
+  fill(ink);
+
+  if (suit == DIAMONDS) {
+    quad(x, y - 24 * scale, x + 24 * scale, y, x, y + 24 * scale, x - 24 * scale, y);
+  } else if (suit == HEARTS) {
+    ellipse(x - 11 * scale, y - 8 * scale, 23 * scale, 23 * scale);
+    ellipse(x + 11 * scale, y - 8 * scale, 23 * scale, 23 * scale);
+    quad(x - 22 * scale, y - 6 * scale, x + 22 * scale, y - 6 * scale, x + 16 * scale, y + 7 * scale, x, y + 23 * scale);
+    triangle(x - 22 * scale, y - 6 * scale, x, y + 23 * scale, x - 16 * scale, y + 7 * scale);
+  } else if (suit == SPADES) {
+    triangle(x, y - 24 * scale, x - 21 * scale, y, x + 21 * scale, y);
+    ellipse(x - 10 * scale, y + 3 * scale, 22 * scale, 22 * scale);
+    ellipse(x + 10 * scale, y + 3 * scale, 22 * scale, 22 * scale);
+    triangle(x, y + 5 * scale, x - 10 * scale, y + 22 * scale, x + 10 * scale, y + 22 * scale);
+  } else {
+    ellipse(x, y - 12 * scale, 23 * scale, 23 * scale);
+    ellipse(x - 12 * scale, y + 4 * scale, 23 * scale, 23 * scale);
+    ellipse(x + 12 * scale, y + 4 * scale, 23 * scale, 23 * scale);
+    triangle(x, y + 5 * scale, x - 10 * scale, y + 22 * scale, x + 10 * scale, y + 22 * scale);
+  }
+}
+
+// Keep a one- or two-digit rank centered at the given spot.
+void drawNumber(int number, float x, float y, float digitHeight, int ink) {
+  if (number >= 10) {
+    drawDigit(number / 10, x - digitHeight * 0.34f, y, digitHeight, ink);
+    drawDigit(number % 10, x + digitHeight * 0.34f, y, digitHeight, ink);
+  } else {
+    drawDigit(number, x, y, digitHeight, ink);
+  }
+}
+
+// I used text() at first, but it looked too plain, so I drew the digits with lines.
+void drawDigit(int digit, float x, float y, float digitHeight, int ink) {
+  float halfWidth = digitHeight * 0.24f;
+  float halfHeight = digitHeight / 2;
+  float left = x - halfWidth;
+  float right = x + halfWidth;
+  float top = y - halfHeight;
+  float bottom = y + halfHeight;
+
+  stroke(ink);
+  strokeWeight(digitHeight * 0.14f);
+  strokeCap(SQUARE);
+
+  if (digit == 0) {
+    line(left, top, right, top);
+    line(right, top, right, bottom);
+    line(left, bottom, right, bottom);
+    line(left, top, left, bottom);
+  } else if (digit == 1) {
+    line(right, top, right, bottom);
+  } else if (digit == 2) {
+    line(left, top, right, top);
+    line(right, top, right, y);
+    line(left, y, right, y);
+    line(left, y, left, bottom);
+    line(left, bottom, right, bottom);
+  } else if (digit == 3) {
+    line(left, top, right, top);
+    line(right, top, right, bottom);
+    line(left, y, right, y);
+    line(left, bottom, right, bottom);
+  } else if (digit == 4) {
+    line(left, top, left, y);
+    line(left, y, right, y);
+    line(right, top, right, bottom);
+  } else if (digit == 5) {
+    line(left, top, right, top);
+    line(left, top, left, y);
+    line(left, y, right, y);
+    line(right, y, right, bottom);
+    line(left, bottom, right, bottom);
+  } else if (digit == 6) {
+    line(left, top, right, top);
+    line(left, top, left, bottom);
+    line(left, y, right, y);
+    line(left, bottom, right, bottom);
+    line(right, y, right, bottom);
+  } else if (digit == 7) {
+    line(left, top, right, top);
+    line(right, top, right, bottom);
+  } else if (digit == 8) {
+    line(left, top, right, top);
+    line(right, top, right, bottom);
+    line(left, bottom, right, bottom);
+    line(left, top, left, bottom);
+    line(left, y, right, y);
+  } else {
+    line(left, top, right, top);
+    line(left, top, left, y);
+    line(right, top, right, bottom);
+    line(left, y, right, y);
+    line(left, bottom, right, bottom);
+  }
+  strokeCap(ROUND);
+}
