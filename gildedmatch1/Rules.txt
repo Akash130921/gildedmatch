@@ -1,0 +1,17 @@
+GILDED MATCH
+Extract the entire ZIP before opening GildedMatch_v13.pde in Processing.
+Keep the data folder beside the three PDE files.
+
+Quick Rules
+
+1. Look at the target card and the NOW label on the right.
+2. Click a card from your three-card hand that matches the target's rank
+   (number) or suit, depending on the rule shown.
+3. A match earns one point. Your card becomes the target. A new card fills
+   its old slot, and your other two cards stay in your hand.
+4. The rule switches after a match. Check NEXT before you pick a card.
+5. Win with five matches. A wrong card costs one of your three chances.
+   The game ends when all three chances are gone.
+
+Use the mouse to play. Press R to restart.
+
